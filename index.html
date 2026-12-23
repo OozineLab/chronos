@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Chronos mesure l’utilisation des postes des salles informatiques et produit des rapports PDF et CSV par salle et par poste, sans transmettre les noms de comptes.">
+  <title>Chronos — Occupation des salles informatiques</title>
+  <link rel="icon" type="image/png" href="chronos.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fff;
+      --ink: #17212f;
+      --muted: #566373;
+      --line: #dce1e8;
+      --link: #164c82;
+      --surface: #f5f7f9;
+      --accent: #c45c21;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --paper: #12171e;
+        --ink: #e7edf3;
+        --muted: #a7b3c2;
+        --line: #303b48;
+        --link: #91bdf0;
+        --surface: #1b2530;
+        --accent: #f49b65;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 20px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.65 "Segoe UI", system-ui, sans-serif;
+    }
+    a { color: var(--link); text-underline-offset: 3px; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    a:hover { text-decoration-thickness: 2px; }
+    img { display: block; max-width: 100%; height: auto; }
+    .wrap { max-width: 980px; margin: auto; padding: 0 32px; }
+    .top { border-bottom: 1px solid var(--line); }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 19px; font-weight: 650; color: var(--ink); }
+    .brand img { width: 34px; height: 34px; object-fit: contain; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
+    nav a { font-size: 14px; color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--ink); text-decoration: underline; }
+    .intro { padding: 66px 0 45px; max-width: 760px; }
+    .preview { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.14; letter-spacing: -0.035em; font-weight: 650; margin: 0 0 22px; text-wrap: balance; }
+    h2 { font-size: 25px; letter-spacing: -0.02em; line-height: 1.3; font-weight: 650; margin: 0 0 16px; }
+    h3 { font-size: 17px; line-height: 1.4; font-weight: 650; margin: 0 0 7px; }
+    p { margin: 0 0 14px; }
+    .lead { font-size: 19px; line-height: 1.65; color: var(--muted); max-width: 65ch; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 25px; }
+    .button { display: inline-flex; align-items: center; min-height: 43px; padding: 9px 16px; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); border-radius: 5px; font-size: 14px; font-weight: 600; text-decoration: none; }
+    .button:hover { opacity: .88; }
+    .plain { font-weight: 600; font-size: 14px; }
+    section { border-top: 1px solid var(--line); padding: 32px 0; scroll-margin-top: 12px; }
+    .report { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.45fr); gap: 34px; align-items: center; }
+    figure { margin: 0; min-width: 0; }
+    .report-image { display: block; border: 1px solid var(--line); border-radius: 5px; background: #fff; padding: 3px; }
+    figcaption { margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+    .three p { color: var(--muted); margin: 0; }
+    .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px; }
+    .note { color: var(--muted); font-size: 14px; }
+    ol, ul { margin: 0 0 16px; padding-left: 21px; }
+    li { margin-bottom: 7px; padding-left: 3px; }
+    footer { border-top: 1px solid var(--line); padding: 25px 0 40px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    footer a { margin-left: 14px; }
+    @media (max-width: 720px) {
+      .wrap { padding: 0 20px; }
+      .nav { padding: 14px 20px; min-height: 65px; flex-wrap: wrap; }
+      nav { gap: 8px 18px; }
+      .intro { padding: 38px 0 32px; }
+      .lead { font-size: 17px; }
+      .report, .two, .three { grid-template-columns: 1fr; gap: 22px; }
+      section { padding: 26px 0; }
+      footer a { margin: 0 14px 0 0; }
+    }
+    @media print {
+      .nav, .actions, footer { display: none; }
+      .wrap { max-width: none; padding: 0; }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap nav">
+      <a class="brand" href="#accueil" aria-label="Chronos, accueil"><img src="chronos.png" width="34" height="34" alt="">Chronos</a>
+      <nav aria-label="Navigation principale">
+        <a href="#rapport">Rapports</a>
+        <a href="#installation">Installation</a>
+        <a href="https://github.com/OozineLab/chronos">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="accueil">
+    <div class="intro">
+      <p class="preview">Logiciel libre pour Windows</p>
+      <h1>Mesurer l’occupation réelle des salles informatiques.</h1>
+      <p class="lead">Chronos aide les établissements à connaître l’utilisation de leurs postes et à identifier les salles les plus sollicitées. Il produit automatiquement des rapports PDF et CSV, par salle et par poste.</p>
+      <div class="actions">
+        <a class="button" href="exemple-rapport.html">Voir un exemple de rapport</a>
+        <a class="plain" href="#installation">Installer Chronos</a>
+      </div>
+    </div>
+    <section class="report" id="rapport">
+      <div>
+        <h2>Des mesures exploitables</h2>
+        <p>Les rapports présentent les heures d’utilisation, les taux d’occupation et le détail de chaque poste. Ils permettent de comparer les salles sur une période scolaire.</p>
+        <p><a href="exemple-rapport.pdf">Consulter le PDF</a> · <a href="exemple-rapport.html">Version HTML</a></p>
+      </div>
+      <figure>
+        <a class="report-image" href="exemple-rapport.html"><img src="apercu-rapport-2.png" width="848" height="269" alt="Extrait du rapport : graphique d’occupation moyenne par salle, avec neuf salles triées de 82,3 à 15,1 pour cent."></a>
+        <figcaption>Extrait d’un rapport Chronos généré avec des données fictives.</figcaption>
+      </figure>
+    </section>
+    <section id="mesure">
+      <h2>Comment ça fonctionne</h2>
+      <div class="three">
+        <div>
+          <h3>Collecte</h3>
+          <p>Une GPO lance le script sur les postes. L’activité est signalée toutes les cinq minutes.</p>
+        </div>
+        <div>
+          <h3>Calcul</h3>
+          <p>Les périodes actives sont cumulées sur les jours de classe, avec un plafond de huit heures par jour. Une session verrouillée ne compte pas. Après dix minutes d’inactivité, le comptage s’arrête, sauf plein écran non verrouillé (trois heures au plus).</p>
+        </div>
+        <div>
+          <h3>Rapports</h3>
+          <p>Le serveur Chronos centralise les mesures et produit les rapports mensuels ou à la demande.</p>
+        </div>
+      </div>
+      <p class="note" style="margin:22px 0 0">Le poste transmet son nom de machine, sa durée d’inactivité, le verrouillage de la session et la présence d’un plein écran. Aucun nom de compte ni nom d’application n’est transmis.</p>
+    </section>
+    <section id="installation" class="two">
+      <div>
+        <h2>Installer Chronos</h2>
+        <ol>
+          <li>Préparer une VM Windows 11 jointe au domaine.</li>
+          <li>Ouvrir Chronos-Setup et suivre l’assistant.</li>
+          <li>Lier la GPO à une salle pilote, puis vérifier la collecte.</li>
+          <li>Étendre aux salles à mesurer.</li>
+        </ol>
+        <p><a href="https://github.com/OozineLab/chronos/blob/main/GUIDE-SETUP.md">Guide d’installation</a> · <a href="https://github.com/OozineLab/chronos/releases">Versions</a></p>
+      </div>
+      <div>
+        <h3>Prérequis</h3>
+        <ul>
+          <li>Active Directory, une OU par salle.</li>
+          <li>Bouclage des stratégies utilisateur.</li>
+          <li>Postes Windows 10 ou 11 et PowerShell 5.1.</li>
+          <li>VM joignable par les postes sur TCP 8080, accès limité aux réseaux autorisés.</li>
+          <li>Compte administrateur du domaine pour le déploiement.</li>
+        </ul>
+        <p class="note">Généralement une heure pour l’assistant, hors téléchargement des outils d’annuaire et contrôles sur poste témoin.</p>
+      </div>
+    </section>
+    <section class="two" id="projet">
+      <div>
+        <h2>À savoir</h2>
+        <ul>
+          <li>EXE non signé, ZIP de repli fourni.</li>
+          <li>Les anciens rapports peuvent suivre la salle actuelle d’un poste déplacé.</li>
+          <li>Le lanceur dépend de VBScript.</li>
+          <li>Le parcours Linux est historique. Des essais Windows sur des jours de classe restent prévus.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Le projet</h2>
+        <p>Chronos est développé pour répondre aux besoins des établissements. Le projet est partagé sous licence GNU GPL v3.</p>
+        <p><a href="https://github.com/OozineLab/chronos">Code source et contributions</a></p>
+        <p class="note"><a href="https://github.com/OozineLab/chronos/blob/main/LICENSE">Licence GNU GPL v3</a></p>
+      </div>
+    </section>
+    <footer><span>Chronos · OozineLab</span><span><a href="https://github.com/OozineLab/chronos/issues">Signaler un problème</a><a href="#accueil">Haut de page</a></span></footer>
+  </main>
+</body>
+</html>

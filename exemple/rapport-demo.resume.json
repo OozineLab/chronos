@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "csv_sha256": "7ef799f4728bb02999361a7f454fad1fc0c4fb9e0c9bd1d4d530aff966258f62",
+  "du": "2025-09-01",
+  "au": "2026-07-03",
+  "minutes_jour": 480,
+  "salles": [
+    {
+      "salle": "CDI",
+      "nb_postes": 12,
+      "jours_applicables": 2088,
+      "taux": 57.4
+    },
+    {
+      "salle": "Labo Info 1",
+      "nb_postes": 16,
+      "jours_applicables": 2631,
+      "taux": 82.3
+    },
+    {
+      "salle": "Labo Info 2",
+      "nb_postes": 16,
+      "jours_applicables": 2664,
+      "taux": 43.3
+    },
+    {
+      "salle": "Salle 108",
+      "nb_postes": 15,
+      "jours_applicables": 2316,
+      "taux": 25.6
+    },
+    {
+      "salle": "Salle 201",
+      "nb_postes": 18,
+      "jours_applicables": 2973,
+      "taux": 53.3
+    },
+    {
+      "salle": "Salle 304",
+      "nb_postes": 24,
+      "jours_applicables": 3804,
+      "taux": 74.1
+    },
+    {
+      "salle": "Salle 305",
+      "nb_postes": 24,
+      "jours_applicables": 4090,
+      "taux": 72.6
+    },
+    {
+      "salle": "Salle 412",
+      "nb_postes": 20,
+      "jours_applicables": 1945,
+      "taux": 64.7
+    },
+    {
+      "salle": "Salle Techno",
+      "nb_postes": 14,
+      "jours_applicables": 2382,
+      "taux": 15.1
+    }
+  ]
+}

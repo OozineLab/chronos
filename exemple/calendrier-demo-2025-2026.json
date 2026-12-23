@@ -1,0 +1,14 @@
+{
+  "zone": "Zone A",
+  "annee_scolaire": "2025-2026",
+  "source": "data.education.gouv.fr (vacances officielles zone A) - fichier de DEMONSTRATION",
+  "rentree": "2025-09-01",
+  "fin_annee": "2026-07-03",
+  "vacances": [
+    { "nom": "Toussaint",           "debut": "2025-10-18", "fin": "2025-11-02" },
+    { "nom": "Noel",                "debut": "2025-12-20", "fin": "2026-01-04" },
+    { "nom": "Hiver",               "debut": "2026-02-07", "fin": "2026-02-22" },
+    { "nom": "Printemps",           "debut": "2026-04-04", "fin": "2026-04-19" },
+    { "nom": "Pont de l'Ascension", "debut": "2026-05-14", "fin": "2026-05-17" }
+  ]
+}

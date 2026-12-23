@@ -1,0 +1,6 @@
+# Git garde chaque fichier octet pour octet, sans convertir les fins de ligne :
+# les .sh et .py partent sur le serveur Linux (LF), les .bat et .vbs sont lus
+# par Windows (CRLF). Une conversion automatique casserait l'un ou l'autre.
+* -text
+*.pdf binary
+*.sqlite binary

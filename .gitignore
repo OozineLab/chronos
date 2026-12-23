@@ -1,0 +1,53 @@
+# Base de démonstration : exemple/demo.py la régénère (5 Mo)
+exemple/demo.sqlite
+
+# Fiche de site d'un établissement : ses vraies valeurs restent chez lui
+site.psd1
+
+# Anciens documents remplacés par TUTORIEL.md, gardés en local seulement
+historique/
+
+# Python
+__pycache__/
+*.pyc
+
+# Sauvegardes
+*.bak
+*.bak-*
+# Compte rendu du controle des prerequis : il porte les vraies valeurs du site
+chronos-prerequis-*.txt
+# Logo de l'organisation : ajoute au paquet par construire-exe.ps1 -Logo,
+# jamais au depot, qui reste generique.
+/logo.png
+
+# Journaux locaux : site, compte operateur et diagnostics restent prives.
+chronos-setup-*.txt
+chronos-setup*.log
+chronos-console*.txt
+chronos-console*.log
+
+# Identifiants, cles privees et configurations en service.
+*.cred
+*.pem
+*.key
+*.pfx
+*.p12
+*.ppk
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+cle-chronos
+*.env
+.env
+.env.*
+!.env.exemple
+!.env.example
+
+# Mesures locales et journaux SQLite ; les exemples sont generes.
+occupation.sqlite
+occupation.sqlite-*
+
+# Les livraisons sont des artefacts, pas des sources a commiter.
+*.exe
+*.zip

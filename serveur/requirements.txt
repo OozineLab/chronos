@@ -1,0 +1,5 @@
+# Aucune dependance PyPI : le collecteur n'utilise que la bibliotheque standard.
+# Seul le mode LDAP direct (optionnel) a besoin de ldap3, fourni par Ubuntu :
+#   sudo apt install python3-ldap3
+# En mode "push du mapping depuis un serveur Windows" (ad/export-salles.ps1),
+# meme ldap3 est inutile.

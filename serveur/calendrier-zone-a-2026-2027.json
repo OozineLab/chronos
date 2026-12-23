@@ -1,0 +1,15 @@
+{
+  "zone": "Zone A",
+  "annee_scolaire": "2026-2027",
+  "source": "data.education.gouv.fr, jeu de donnees fr-en-calendrier-scolaire, releve le 2026-09-14",
+  "commentaire": "Dates de vacances officielles de la zone A. Les bornes sont INCLUSIVES : 'fin' est le dernier jour de vacances, la reprise a lieu le lendemain ouvre. La date de rentree n'est pas publiee dans ce jeu de donnees : verifier 'rentree' avant le premier rapport.",
+  "rentree": "2026-09-01",
+  "fin_annee": "2027-07-02",
+  "vacances": [
+    { "nom": "Toussaint",          "debut": "2026-10-17", "fin": "2026-11-01" },
+    { "nom": "Noel",               "debut": "2026-12-19", "fin": "2027-01-03" },
+    { "nom": "Hiver",              "debut": "2027-02-13", "fin": "2027-02-28" },
+    { "nom": "Printemps",          "debut": "2027-04-10", "fin": "2027-04-25" },
+    { "nom": "Pont de l'Ascension", "debut": "2027-05-07", "fin": "2027-05-07" }
+  ]
+}

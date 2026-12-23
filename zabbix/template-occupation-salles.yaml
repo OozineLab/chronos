@@ -1,0 +1,199 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: e98021e1396241bc97517cda4964ccd4
+      name: Templates/Applications
+  templates:
+    - uuid: 952ccec038014148a32eacb1a8310514
+      template: 'Occupation salles by HTTP'
+      name: 'Occupation salles by HTTP'
+      description: |
+        Taux d'occupation des salles du site MonLycee.
+
+        Interroge le collecteur (agregat par salle) et decoupe le resultat par
+        decouverte de bas niveau : un seul hote Zabbix suffit pour tout le parc,
+        au lieu d'un hote par poste.
+
+        Prerequis : renseigner la macro {$OCCUPATION.URL}.
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: 5a44f45790884e4eb021b2da310c491f
+          name: 'Occupation : donnees brutes'
+          type: HTTP_AGENT
+          key: occupation.raw
+          delay: 5m
+          history: '0'
+          trends: '0'
+          value_type: TEXT
+          url: '{$OCCUPATION.URL}'
+          timeout: 10s
+          description: 'Element maitre : JSON agrege renvoye par le collecteur. Non historise.'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: 0b84c4e7a479446f9e3fe14371b800c2
+          name: 'Occupation globale : taux'
+          type: DEPENDENT
+          key: occupation.global.taux
+          value_type: FLOAT
+          units: '%'
+          master_item:
+            key: occupation.raw
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.global.taux'
+          tags:
+            - tag: component
+              value: global
+        - uuid: 3c8d962e580147eaab68e434b69e698e
+          name: 'Occupation globale : postes actifs'
+          type: DEPENDENT
+          key: occupation.global.actifs
+          value_type: UNSIGNED
+          master_item:
+            key: occupation.raw
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.global.actifs'
+          tags:
+            - tag: component
+              value: global
+        - uuid: ccc61a2dad9b4694b48ff08b3590ad9b
+          name: 'Occupation globale : postes recenses'
+          type: DEPENDENT
+          key: occupation.global.total
+          value_type: UNSIGNED
+          master_item:
+            key: occupation.raw
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.global.total'
+          tags:
+            - tag: component
+              value: global
+        - uuid: 264dca4e3f0a42bb95c23b488d94207d
+          name: 'Occupation : postes hors perimetre'
+          type: DEPENDENT
+          key: occupation.hors_perimetre
+          value_type: UNSIGNED
+          master_item:
+            key: occupation.raw
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.hors_perimetre'
+          description: 'Postes qui emettent sans figurer dans une OU de salle : mapping AD a revoir.'
+          tags:
+            - tag: component
+              value: global
+      discovery_rules:
+        - uuid: aff837c9cf0d46d897f201a2f1127674
+          name: 'Decouverte des salles'
+          type: DEPENDENT
+          key: occupation.salles.discovery
+          master_item:
+            key: occupation.raw
+          # Une salle ouverte en cours d'annee apparait au cycle suivant ; une
+          # salle fermee cesse d'etre remontee et ses items sont supprimes au
+          # bout de 30 jours (l'historique deja collecte, lui, est conserve).
+          lifetime: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.salles'
+          lld_macro_paths:
+            - lld_macro: '{#SALLE}'
+              path: '$.salle'
+          item_prototypes:
+            - uuid: b5ca56e3398049df85cad5376a4c55d3
+              name: "Salle {#SALLE} : taux d'occupation"
+              type: DEPENDENT
+              key: 'occupation.taux[{#SALLE}]'
+              value_type: FLOAT
+              units: '%'
+              master_item:
+                key: occupation.raw
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.salles[?(@.salle=="{#SALLE}")].taux.first()'
+              tags:
+                - tag: component
+                  value: salle
+                - tag: salle
+                  value: '{#SALLE}'
+            - uuid: 69b62ed097794ba7bd6ee1317f9fc8c2
+              name: 'Salle {#SALLE} : postes actifs'
+              type: DEPENDENT
+              key: 'occupation.actifs[{#SALLE}]'
+              value_type: UNSIGNED
+              master_item:
+                key: occupation.raw
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.salles[?(@.salle=="{#SALLE}")].actifs.first()'
+              tags:
+                - tag: component
+                  value: salle
+                - tag: salle
+                  value: '{#SALLE}'
+            - uuid: f090eb3e7cf8462398612e36aee359c8
+              name: 'Salle {#SALLE} : postes en veille'
+              type: DEPENDENT
+              key: 'occupation.veille[{#SALLE}]'
+              value_type: UNSIGNED
+              master_item:
+                key: occupation.raw
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.salles[?(@.salle=="{#SALLE}")].veille.first()'
+              description: 'Session ouverte mais verrouillee ou inactive : compte comme non occupe.'
+              tags:
+                - tag: component
+                  value: salle
+                - tag: salle
+                  value: '{#SALLE}'
+            - uuid: 1e42de1cd67945f2a5358c0a1cdf0e08
+              name: 'Salle {#SALLE} : postes recenses'
+              type: DEPENDENT
+              key: 'occupation.total[{#SALLE}]'
+              value_type: UNSIGNED
+              master_item:
+                key: occupation.raw
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.salles[?(@.salle=="{#SALLE}")].total.first()'
+              description: 'Nombre de comptes ordinateurs actifs dans l OU de la salle.'
+              tags:
+                - tag: component
+                  value: salle
+                - tag: salle
+                  value: '{#SALLE}'
+      triggers:
+        - uuid: d28959c090184875bc453a6f17c783b5
+          expression: 'nodata(/Occupation salles by HTTP/occupation.raw,30m)=1'
+          name: "Collecteur d'occupation injoignable depuis 30 min"
+          priority: WARNING
+          description: 'Le collecteur ne repond plus : les taux affiches sont perimes.'
+          tags:
+            - tag: scope
+              value: availability
+        - uuid: bc7ff9e9ea0f49d0b6bacb32cf6ccca1
+          expression: 'last(/Occupation salles by HTTP/occupation.global.total)=0'
+          name: 'Aucun poste recense (mapping AD vide)'
+          priority: AVERAGE
+          description: "L'export Active Directory n'a rien remonte : verifier la tache planifiee ou le lien LDAP."
+          tags:
+            - tag: scope
+              value: availability
+      macros:
+        - macro: '{$OCCUPATION.URL}'
+          value: 'http://10.20.0.40:8080/occupation'
+          description: 'URL de l agregat expose par le collecteur.'

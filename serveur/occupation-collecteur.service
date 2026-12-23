@@ -1,0 +1,24 @@
+[Unit]
+Description=Collecteur d'occupation des salles (MonLycee)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/occupation/collecteur.py
+EnvironmentFile=/etc/occupation.env
+Restart=always
+RestartSec=5
+
+# Aucune donnee persistante hormis le mapping poste -> salle
+DynamicUser=yes
+StateDirectory=occupation
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

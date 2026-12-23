@@ -1,0 +1,76 @@
+name: Verification du code
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Python et Windows PowerShell 5.1
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Lire les sources
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Installer Python 3.13
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Verifier la syntaxe et les essais
+        shell: powershell
+        run: ./outils/verifier-code.ps1
+
+  reglages:
+    name: Coeur des reglages sans Windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Lire les sources
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Tester le coeur et ses adaptateurs locaux
+        shell: pwsh
+        run: |
+          ./outils/essai-reglages.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./outils/essai-reglages-fichiers.ps1
+      - name: Tester les remplacements litteraux en memoire
+        shell: pwsh
+        run: ./tests/essai-remplacements.ps1
+      - name: Tester les noms des sources sans systeme de fichiers
+        shell: pwsh
+        run: ./tests/essai-inventaire-sources.ps1
+
+  calendrier:
+    name: Regles du rapport sans configuration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Lire les sources
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Installer Python 3.13
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Tester les regles sur des dates seules
+        run: python -B -m unittest discover -s tests -p test_regles_calendrier.py -v
+      - name: Tester les regles de comptage en memoire
+        run: python -B -m unittest discover -s tests -p test_regles_comptage.py -v
+      - name: Tester les lignes de rapport sans base ni configuration
+        run: python -B -m unittest discover -s tests -p test_regles_rapport.py -v
+      - name: Tester la presentation du classement sans messagerie
+        run: python -B -m unittest discover -s tests -p test_classement_pur.py -v
